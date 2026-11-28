@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Search
@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
 fun CustomScaffold(navController: NavController) {
     Scaffold(
         topBar = { CustomTopBar(onProfileClick = { navController.navigate("perfil") }) },
-        bottomBar = { CustomBottomBar() },
+        bottomBar = { CustomBottomBar(navController) },
         floatingActionButton = { CustomFAB() },
         content = { padding -> CustomContent(padding) }
     )
@@ -81,19 +81,31 @@ fun CustomTopBar(onProfileClick: () -> Unit) {
 }
 
 @Composable
-fun CustomBottomBar() {
+fun CustomBottomBar(navController: NavController) {
     BottomAppBar {
-        IconButton(onClick = { print("Build") }) {
-            Icon(Icons.Filled.Build, contentDescription = "Build description")
+        IconButton(
+            onClick = { navController.navigate("ajustes") },
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Filled.Settings, contentDescription = "Ajustes")
         }
-        IconButton(onClick = { print("Menu") }) {
-            Icon(Icons.Filled.Menu, contentDescription = "Menu description")
+        IconButton(
+            onClick = { navController.navigate("info") },
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Filled.Info, contentDescription = "Información")
         }
-        IconButton(onClick = { print("Favorite") }) {
-            Icon(Icons.Filled.Favorite, contentDescription = "Favorite description")
+        IconButton(
+            onClick = { navController.navigate("favoritos") },
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Filled.Favorite, contentDescription = "Favoritos")
         }
-        IconButton(onClick = { print("Delete") }) {
-            Icon(Icons.Filled.Delete, contentDescription = "Delete description")
+        IconButton(
+            onClick = { navController.navigate("papelera") },
+            modifier = Modifier.weight(1f)
+        ) {
+            Icon(Icons.Filled.Delete, contentDescription = "Papelera")
         }
     }
 }
@@ -123,6 +135,10 @@ fun AppNav() {
     NavHost(navController = navController, startDestination = "home") {
         composable("home") { CustomScaffold(navController) }
         composable("perfil") { ProfileScreen(navController) }
+        composable("ajustes") { SimpleScreen("Ajustes", navController) }
+        composable("info") { SimpleScreen("Información", navController) }
+        composable("favoritos") { SimpleScreen("Favoritos", navController) }
+        composable("papelera") { SimpleScreen("Papelera", navController) }
     }
 }
 
@@ -137,6 +153,22 @@ fun ProfileScreen(navController: NavController) {
         Text(text = "Perfil de usuario", fontSize = 24.sp)
         Text(text = "Nombre: Tu nombre")
         Text(text = "Correo: tucorreo@ejemplo.com")
+        Button(onClick = { navController.popBackStack() }) {
+            Text(text = "Volver")
+        }
+    }
+}
+
+@Composable
+fun SimpleScreen(title: String, navController: NavController) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .padding(24.dp)
+    ) {
+        Text(text = title, fontSize = 24.sp)
+        Text(text = "Esta es la vista de $title")
         Button(onClick = { navController.popBackStack() }) {
             Text(text = "Volver")
         }
