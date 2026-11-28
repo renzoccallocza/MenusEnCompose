@@ -8,12 +8,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -24,9 +29,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import com.example.menusencompose.ui.theme.MenusEnComposeTheme
-
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,16 +43,16 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MenusEnComposeTheme {
-                CustomScaffold()
+                AppNav()
             }
         }
     }
 }
 
 @Composable
-fun CustomScaffold() {
+fun CustomScaffold(navController: NavController) {
     Scaffold(
-        topBar = { CustomTopBar() },
+        topBar = { CustomTopBar(onProfileClick = { navController.navigate("perfil") }) },
         bottomBar = { CustomBottomBar() },
         floatingActionButton = { CustomFAB() },
         content = { padding -> CustomContent(padding) }
@@ -52,7 +61,7 @@ fun CustomScaffold() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CustomTopBar() {
+fun CustomTopBar(onProfileClick: () -> Unit) {
     TopAppBar(
         navigationIcon = {
             IconButton(onClick = { /*TODO*/ }) {
@@ -64,7 +73,7 @@ fun CustomTopBar() {
             IconButton(onClick = { /*TODO*/ }) {
                 Icon(imageVector = Icons.Rounded.Search, contentDescription = null)
             }
-            IconButton(onClick = { /*TODO*/ }) {
+            IconButton(onClick = onProfileClick) {
                 Icon(imageVector = Icons.Outlined.AccountCircle, contentDescription = null)
             }
         }
@@ -108,10 +117,36 @@ fun CustomContent(padding: PaddingValues) {
     )
 }
 
+@Composable
+fun AppNav() {
+    val navController = rememberNavController()
+    NavHost(navController = navController, startDestination = "home") {
+        composable("home") { CustomScaffold(navController) }
+        composable("perfil") { ProfileScreen(navController) }
+    }
+}
+
+@Composable
+fun ProfileScreen(navController: NavController) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .padding(24.dp)
+    ) {
+        Text(text = "Perfil de usuario", fontSize = 24.sp)
+        Text(text = "Nombre: Tu nombre")
+        Text(text = "Correo: tucorreo@ejemplo.com")
+        Button(onClick = { navController.popBackStack() }) {
+            Text(text = "Volver")
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 fun CustomScaffoldPreview() {
     MenusEnComposeTheme {
-        CustomScaffold()
+        AppNav()
     }
 }
