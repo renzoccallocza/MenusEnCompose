@@ -27,6 +27,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -51,11 +55,13 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun CustomScaffold(navController: NavController) {
+    var contador by remember { mutableIntStateOf(0) }
+
     Scaffold(
         topBar = { CustomTopBar(onProfileClick = { navController.navigate("perfil") }) },
         bottomBar = { CustomBottomBar(navController) },
-        floatingActionButton = { CustomFAB() },
-        content = { padding -> CustomContent(padding) }
+        floatingActionButton = { CustomFAB(onClick = { contador++ }) },
+        content = { padding -> CustomContent(padding, contador) }
     )
 }
 
@@ -111,22 +117,23 @@ fun CustomBottomBar(navController: NavController) {
 }
 
 @Composable
-fun CustomFAB() {
-    FloatingActionButton(onClick = { /*TODO*/ }) {
+fun CustomFAB(onClick: () -> Unit) {
+    FloatingActionButton(onClick = onClick) {
         Text(fontSize = 24.sp, text = "+")
     }
 }
 
 @Composable
-fun CustomContent(padding: PaddingValues) {
+fun CustomContent(padding: PaddingValues, contador: Int) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(padding),
-        content = {
-            Text(text = "My app content")
-        }
-    )
+            .padding(padding)
+            .padding(24.dp)
+    ) {
+        Text(text = "My app content")
+        Text(text = "Veces que apretaste el botón: $contador", fontSize = 20.sp)
+    }
 }
 
 @Composable
